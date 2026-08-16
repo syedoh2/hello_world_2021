@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Energy shockwave — tsParticles preview</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #07060d;
+        color: #f5f3ff;
+        font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+      }
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        overflow: hidden;
+        background: radial-gradient(1200px 700px at 50% 20%, #16122a 0%, #07060d 58%);
+      }
+      .hero-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        min-height: 100vh;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 24px;
+        text-align: center;
+        pointer-events: none;
+      }
+      .eyebrow {
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        font-size: 11px;
+        color: #c4b5fd;
+        opacity: 0.8;
+        margin-bottom: 18px;
+      }
+      h1 {
+        margin: 0 0 16px;
+        font-weight: 560;
+        font-size: clamp(2.4rem, 6vw, 4.6rem);
+        letter-spacing: -0.04em;
+      }
+      p {
+        margin: 0;
+        max-width: 34rem;
+        line-height: 1.6;
+        color: rgba(237, 233, 254, 0.72);
+      }
+      .hint {
+        margin-top: 36px;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(196, 181, 253, 0.7);
+      }
+    </style>
+  </head>
+  <body>
+    <section id="hero" class="hero">
+      <div id="tsparticles"></div>
+      <div class="hero-content">
+        <div class="eyebrow">Portfolio</div>
+        <h1>Click the field</h1>
+        <p>
+          An invisible energy pulse travels through the particles. There is no
+          ring overlay — the constellation itself is what moves.
+        </p>
+        <div class="hint">Click anywhere in the hero</div>
+      </div>
+    </section>
+    <script src="tsparticles-energy-shockwave.js"></script>
+  </body>
+</html>
