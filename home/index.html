@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home</title>
+    <meta name="description" content="Home loading page with an interactive particle field." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&family=Syne:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="tsparticles" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <section id="loading" class="overlay" aria-live="polite">
+      <div class="stage">
+        <p class="kicker">Loading</p>
+        <h1 class="wordmark">Syed Hussain</h1>
+        <div class="bar" aria-hidden="true"><span class="bar-fill"></span></div>
+      </div>
+    </section>
+
+    <main id="home" class="overlay">
+      <div class="stage">
+        <p class="kicker">Home</p>
+        <h1 class="wordmark">Syed Hussain</h1>
+        <p class="lede">A quiet constellation. Click anywhere to send a pulse through the field.</p>
+        <p class="hint">Click to disturb</p>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tsparticles/engine@4/tsparticles.engine.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@4/tsparticles.slim.bundle.min.js"></script>
+    <script src="particles.js"></script>
+    <script src="page.js"></script>
+  </body>
+</html>
