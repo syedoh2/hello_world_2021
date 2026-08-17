@@ -46,6 +46,13 @@ body {
     linear-gradient(180deg, rgba(7, 6, 13, 0.28), transparent 22%, transparent 78%, rgba(7, 6, 13, 0.5));
 }
 
+#particle-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  cursor: crosshair;
+}
+
 .overlay {
   position: absolute;
   inset: 0;

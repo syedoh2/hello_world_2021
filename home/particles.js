@@ -16,12 +16,12 @@
     fpsLimit: 60,
     waveSpeed: 650,
     waveRadius: 0,
-    waveWidth: 100,
-    waveSeed: 16,
-    pushForce: 13,
-    glowStrength: 0.9,
-    sizeBoost: 2,
-    decay: 0.9,
+    waveWidth: 140,
+    waveSeed: 18,
+    pushForce: 140,
+    glowStrength: 1,
+    sizeBoost: 3.2,
+    decay: 0.92,
     maxWaves: 4,
     mobileMaxWidth: 768,
   };
@@ -116,24 +116,50 @@
     return window.matchMedia("(max-width: " + SETTINGS.mobileMaxWidth + "px)").matches;
   }
 
-  function eachParticle(fn) {
-    if (!container || !container.particles) return;
+  function resolveContainer(loaded) {
+    if (loaded && loaded.particles) return loaded;
+    if (typeof tsParticles.item === "function") {
+      return tsParticles.item(0) || loaded;
+    }
+    return loaded;
+  }
 
-    if (typeof container.particles.forEach === "function") {
-      container.particles.forEach(fn);
+  function eachParticle(fn) {
+    const particles = container && container.particles;
+    if (!particles) return;
+
+    if (typeof particles.get === "function" && typeof particles.count === "number") {
+      for (let i = 0; i < particles.count; i++) {
+        const particle = particles.get(i);
+        if (particle && !particle.destroyed) fn(particle);
+      }
       return;
     }
 
-    const list = container.particles.array;
+    if (typeof particles.filter === "function") {
+      particles.filter(function () {
+        return true;
+      }).forEach(fn);
+      return;
+    }
+
+    if (typeof particles.forEach === "function") {
+      particles.forEach(fn);
+      return;
+    }
+
+    const list = particles.array;
     if (Array.isArray(list)) {
       for (let i = 0; i < list.length; i++) fn(list[i]);
     }
   }
 
   function getCanvas() {
-    if (container && container.canvas) {
-      if (container.canvas.element) return container.canvas.element;
-      if (container.canvas.el) return container.canvas.el;
+    const canvas = container && container.canvas;
+    if (canvas) {
+      if (canvas.domElement) return canvas.domElement;
+      if (canvas.element) return canvas.element;
+      if (canvas.el) return canvas.el;
     }
     return document.querySelector("#" + SETTINGS.containerId + " canvas");
   }
@@ -157,6 +183,7 @@
       extraVx: 0,
       extraVy: 0,
       glow: 0,
+      modifier: null,
     };
 
     rest.set(particle, state);
@@ -164,12 +191,13 @@
   }
 
   function readOpacity(particle) {
+    if (particle.opacity && typeof particle.opacity.value === "number") {
+      return particle.opacity.value;
+    }
     if (typeof particle.getOpacity === "function") {
       const opacity = particle.getOpacity();
       if (typeof opacity === "number") return opacity;
-    }
-    if (particle.opacity && typeof particle.opacity.value === "number") {
-      return particle.opacity.value;
+      if (opacity && typeof opacity.fillOpacity === "number") return opacity.fillOpacity;
     }
     return 0.35;
   }
@@ -181,8 +209,14 @@
   }
 
   function readHsl(particle) {
+    if (typeof particle.getFillColor === "function") {
+      const fill = particle.getFillColor();
+      if (fill && typeof fill.h === "number" && fill.s > 1) {
+        return { h: fill.h, s: fill.s, l: fill.l };
+      }
+    }
     const color = particle.fillColor || particle.color;
-    if (color && color.h && typeof color.h.value === "number") {
+    if (color && color.h && typeof color.h.value === "number" && color.s.value > 1) {
       return {
         h: color.h.value,
         s: color.s.value,
@@ -195,8 +229,11 @@
   function writeVisual(particle, state) {
     const glow = state.glow;
     const size = state.size + SETTINGS.sizeBoost * glow;
-    const opacity = clamp(state.opacity + SETTINGS.glowStrength * glow, 0, 1);
-    const mix = glow > 0.55 ? lerpHsl(hslMid, hslHot, (glow - 0.55) / 0.45) : lerpHsl(state.color, hslMid, glow / 0.55);
+    const opacity = clamp(state.opacity + SETTINGS.glowStrength * 0.55 * glow, 0, 1);
+    const mix =
+      glow > 0.55
+        ? lerpHsl(hslMid, hslHot, (glow - 0.55) / 0.45)
+        : lerpHsl(state.color, hslMid, glow / 0.55);
 
     if (particle.size && typeof particle.size.value === "number") {
       particle.size.value = size;
@@ -206,12 +243,41 @@
       particle.opacity.value = opacity;
     }
 
-    const color = particle.fillColor || particle.color;
-    if (color && color.h && typeof color.h.value === "number") {
-      color.h.value = mix.h;
-      color.s.value = mix.s;
-      color.l.value = mix.l;
+    if (particle.fillColor && particle.fillColor.h && typeof particle.fillColor.h.value === "number") {
+      particle.fillColor.h.value = mix.h;
+      particle.fillColor.s.value = mix.s;
+      particle.fillColor.l.value = mix.l;
     }
+
+    if (typeof particle.addModifier !== "function") return;
+
+    if (glow <= 0.012) {
+      if (state.modifier && typeof particle.removeModifier === "function") {
+        particle.removeModifier("home-wave");
+        state.modifier = null;
+      }
+      return;
+    }
+
+    if (!state.modifier) {
+      state.modifier = {
+        id: "home-wave",
+        enabled: true,
+        priority: 80,
+        fillColor: { h: mix.h, s: mix.s, l: mix.l },
+        radius: size,
+        opacity: opacity,
+      };
+      particle.addModifier(state.modifier);
+      return;
+    }
+
+    state.modifier.enabled = true;
+    state.modifier.radius = size;
+    state.modifier.opacity = opacity;
+    state.modifier.fillColor.h = mix.h;
+    state.modifier.fillColor.s = mix.s;
+    state.modifier.fillColor.l = mix.l;
   }
 
   function fieldOptions() {
@@ -362,12 +428,10 @@
         const distance = Math.hypot(dx, dy) || 0.0001;
         const difference = distance - wave.radius;
         const width = SETTINGS.waveWidth * (wave.scale || 1);
-
-        if (Math.abs(difference) > width) continue;
-
         const sigma = width * 0.5;
         const crest = Math.exp(-(difference * difference) / (2 * sigma * sigma));
-        const influence = crest * wave.strength;
+        const wake = difference < 0 ? Math.exp(difference / (width * 1.15)) * 0.6 : 0;
+        const influence = Math.min(1, crest + wake) * wave.strength;
         if (influence < 0.01) continue;
 
         field += influence;
@@ -428,6 +492,11 @@
     spawnWave(point.x, point.y);
   }
 
+  function bindPointer() {
+    const hit = document.getElementById("particle-hit") || document;
+    hit.addEventListener("pointerdown", onPointer, { passive: true });
+  }
+
   async function boot() {
     reducedMotion = prefersReducedMotion();
     if (reducedMotion || typeof tsParticles === "undefined") {
@@ -441,17 +510,19 @@
       tsParticles.__homeLoaded = true;
     }
 
-    container = await tsParticles.load({
+    const loaded = await tsParticles.load({
       id: SETTINGS.containerId,
       options: fieldOptions(),
     });
+
+    container = resolveContainer(loaded);
 
     if (!container) {
       window.dispatchEvent(new CustomEvent("particles:ready", { detail: { skipped: true } }));
       return;
     }
 
-    document.addEventListener("pointerdown", onPointer, { passive: true });
+    bindPointer();
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) {
         if (rafId) cancelAnimationFrame(rafId);
@@ -475,6 +546,17 @@
     },
     get pointerHits() {
       return pointerHits;
+    },
+    affectedCount: function () {
+      let count = 0;
+      eachParticle(function () {
+        count += 1;
+      });
+      return count;
+    },
+    particleCount: function () {
+      const particles = container && container.particles;
+      return particles && typeof particles.count === "number" ? particles.count : 0;
     },
     hasCanvas: function () {
       return !!getCanvas();
