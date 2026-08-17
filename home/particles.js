@@ -36,6 +36,7 @@
   let rafId = 0;
   let lastTime = 0;
   let reducedMotion = false;
+  let pointerHits = 0;
 
   /* ==========================================
      COLOR / MATH
@@ -130,7 +131,18 @@
   }
 
   function getCanvas() {
-    return container && container.canvas && container.canvas.element;
+    if (container && container.canvas) {
+      if (container.canvas.element) return container.canvas.element;
+      if (container.canvas.el) return container.canvas.el;
+    }
+    return document.querySelector("#" + SETTINGS.containerId + " canvas");
+  }
+
+  function canvasScale() {
+    const canvas = getCanvas();
+    if (!canvas) return 1;
+    const rect = canvas.getBoundingClientRect();
+    return rect.width > 0 ? canvas.width / rect.width : 1;
   }
 
   function remember(particle) {
@@ -281,11 +293,13 @@
   function spawnWave(x, y) {
     if (waves.length >= SETTINGS.maxWaves) waves.shift();
 
+    const scale = canvasScale();
     waves.push({
       x: x,
       y: y,
-      radius: SETTINGS.waveSeed,
+      radius: SETTINGS.waveSeed * scale,
       strength: 1,
+      scale: scale,
     });
 
     startLoop();
@@ -323,7 +337,8 @@
 
     for (let i = waves.length - 1; i >= 0; i--) {
       const wave = waves[i];
-      wave.radius += SETTINGS.waveSpeed * delta;
+      const scale = wave.scale || 1;
+      wave.radius += SETTINGS.waveSpeed * scale * delta;
       wave.strength *= decay;
 
       if (wave.radius > reach || wave.strength < 0.02) {
@@ -338,6 +353,7 @@
       let field = 0;
       let forceX = 0;
       let forceY = 0;
+      let scale = 1;
 
       for (let i = 0; i < waves.length; i++) {
         const wave = waves[i];
@@ -345,10 +361,11 @@
         const dy = position.y - wave.y;
         const distance = Math.hypot(dx, dy) || 0.0001;
         const difference = distance - wave.radius;
+        const width = SETTINGS.waveWidth * (wave.scale || 1);
 
-        if (Math.abs(difference) > SETTINGS.waveWidth) continue;
+        if (Math.abs(difference) > width) continue;
 
-        const sigma = SETTINGS.waveWidth * 0.5;
+        const sigma = width * 0.5;
         const crest = Math.exp(-(difference * difference) / (2 * sigma * sigma));
         const influence = crest * wave.strength;
         if (influence < 0.01) continue;
@@ -356,13 +373,14 @@
         field += influence;
         forceX += (dx / distance) * influence;
         forceY += (dy / distance) * influence;
+        scale = wave.scale || scale;
       }
 
       const state = field > 0.01 || rest.has(particle) ? remember(particle) : null;
       if (!state) return;
 
-      state.extraVx += forceX * SETTINGS.pushForce * delta;
-      state.extraVy += forceY * SETTINGS.pushForce * delta;
+      state.extraVx += forceX * SETTINGS.pushForce * scale * delta;
+      state.extraVy += forceY * SETTINGS.pushForce * scale * delta;
       position.x += state.extraVx;
       position.y += state.extraVy;
       state.extraVx *= decay;
@@ -406,6 +424,7 @@
 
     const point = canvasPoint(event.clientX, event.clientY);
     if (!point) return;
+    pointerHits += 1;
     spawnWave(point.x, point.y);
   }
 
@@ -451,6 +470,15 @@
     spawnWave: spawnWave,
     spawnCenterWave: spawnCenterWave,
     settings: SETTINGS,
+    get waveCount() {
+      return waves.length;
+    },
+    get pointerHits() {
+      return pointerHits;
+    },
+    hasCanvas: function () {
+      return !!getCanvas();
+    },
   };
 
   if (document.readyState === "loading") {
