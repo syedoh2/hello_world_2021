@@ -1,6 +1,6 @@
-# Interaction design / art experiments
+# Lab
 
-Studio notebook for sketches, sensors, machine vision, and playable text.
+Interaction design / art experiments — sketches, sensors, machine vision, and playable text.
 
 Each experiment lives in its own folder. Open a p5 sketch by serving the repo and visiting that sketch's `index.html`.
 
@@ -12,7 +12,7 @@ physical/          Arduino and analog sensor tests
 ml-vision/         Teachable Machine and computer-vision notes
 play/              text games and narrative toys
 drawing/           turtle / generative drawing
-archive/           early programming notes, kept for reference
+Lab/               early programming notes, kept for reference
 ```
 
 ## Sketches
@@ -48,7 +48,7 @@ From the repo root:
 python3 -m http.server 8080
 ```
 
-Then open [http://localhost:8080](http://localhost:8080) for the studio index, or jump straight to a sketch such as [http://localhost:8080/sketches/painter/](http://localhost:8080/sketches/painter/).
+Then open [http://localhost:8080](http://localhost:8080) for the Lab index, or jump straight to a sketch such as [http://localhost:8080/sketches/painter/](http://localhost:8080/sketches/painter/).
 
 Python experiments run from the terminal:
 

@@ -4,7 +4,7 @@
     {
       "type": "pwa-chrome",
       "request": "launch",
-      "name": "Studio index",
+      "name": "Lab index",
       "url": "http://localhost:8080",
       "webRoot": "${workspaceFolder}"
     }
