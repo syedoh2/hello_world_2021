@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+*.exe
+*.msi
+node_modules/
+.idea/
+*.log
+__pycache__/
+*.py[cod]
