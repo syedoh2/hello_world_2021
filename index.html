@@ -2,17 +2,88 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Sketch</title>
-
-    <link rel="stylesheet" type="text/css" href="style.css">
-
-    <script src="libraries/p5.min.js"></script>
-    <script src="libraries/p5.sound.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Studio — interaction design / art experiments</title>
+    <link rel="stylesheet" href="studio.css" />
   </head>
-
   <body>
-    <script src="sketch.js"></script>
+    <main>
+      <header>
+        <p class="eyebrow">studio</p>
+        <h1>Interaction design / art experiments</h1>
+        <p class="lede">
+          Sketches, sensors, machine vision, and playable text.
+          One folder per experiment.
+        </p>
+      </header>
+
+      <section>
+        <h2>Sketches</h2>
+        <ul>
+          <li>
+            <a href="sketches/blank-canvas/">Blank canvas</a>
+            <span>empty p5 canvas to start from</span>
+          </li>
+          <li>
+            <a href="sketches/painter/">Painter</a>
+            <span>looping marks, click to reset</span>
+          </li>
+          <li>
+            <a href="sketches/jitter-bugs/">Jitter bugs</a>
+            <span>a field of restless ellipses</span>
+          </li>
+          <li>
+            <a href="sketches/pong/">Pong</a>
+            <span>A/Z and L/, paddles</span>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Physical</h2>
+        <ul>
+          <li>
+            <a href="physical/potentiometer/potentiometer.ino">Potentiometer</a>
+            <span>Arduino serial from analog A0</span>
+          </li>
+          <li>
+            <a href="physical/pressure-mapping.py">Pressure mapping</a>
+            <span>sensor range → color names</span>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>ML / vision</h2>
+        <ul>
+          <li>
+            <a href="ml-vision/teachable-machine/">Teachable Machine</a>
+            <span>webcam classifier, overlay on action</span>
+          </li>
+          <li>
+            <a href="ml-vision/notes/cv-for-novice-programmers.pdf">CV notes</a>
+            <span>computer vision for novice programmers</span>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Play / drawing</h2>
+        <ul>
+          <li>
+            <a href="play/mad-libs.py">Mad libs</a>
+            <span>prompt-driven story — run in terminal</span>
+          </li>
+          <li>
+            <a href="play/red-moon.py">Red Moon</a>
+            <span>text murder-mystery — run in terminal</span>
+          </li>
+          <li>
+            <a href="drawing/turtle-star.py">Turtle star</a>
+            <span>generative turtle drawing — run in terminal</span>
+          </li>
+        </ul>
+      </section>
+    </main>
   </body>
 </html>
